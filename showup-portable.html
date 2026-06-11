@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ShowUp — daily habit tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Karla:wght@400;500;700&family=Spline+Sans+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#EFF3EE;
+  --card:#FFFFFF;
+  --ink:#1E2D28;
+  --ink-2:#5A6A62;
+  --line:#DBE4DB;
+  --moss:#2F7A53;
+  --moss-deep:#1F5C3C;
+  --moss-soft:#E3F0E7;
+  --ember:#E07A2F;
+  --ember-soft:#FBECDF;
+  --gold:#C99214;
+  --danger:#B0432F;
+  --radius:18px;
+  --shadow:0 1px 2px rgba(30,45,40,.06), 0 8px 24px -12px rgba(30,45,40,.18);
+  --font-display:'Bricolage Grotesque', system-ui, sans-serif;
+  --font-body:'Karla', system-ui, sans-serif;
+  --font-mono:'Spline Sans Mono', ui-monospace, monospace;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+html{-webkit-text-size-adjust:100%;}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--font-body);
+  font-size:16px;
+  line-height:1.5;
+  min-height:100vh;
+}
+button{font:inherit; color:inherit; background:none; border:none; cursor:pointer;}
+input{font:inherit;}
+:focus-visible{outline:2.5px solid var(--moss); outline-offset:2px; border-radius:6px;}
+.wrap{max-width:780px; margin:0 auto; padding:20px 16px 96px;}
+
+/* ---------- header ---------- */
+.topbar{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:6px 2px 18px;}
+.logo{font-family:var(--font-display); font-weight:800; font-size:1.45rem; letter-spacing:-.02em; display:flex; align-items:center; gap:9px;}
+.logo .dot{width:13px; height:13px; border-radius:50%; background:var(--moss); display:inline-block; box-shadow:0 0 0 4px var(--moss-soft);}
+.who{display:flex; align-items:center; gap:10px; font-size:.9rem; color:var(--ink-2);}
+.who b{color:var(--ink);}
+.linkbtn{color:var(--ink-2); text-decoration:underline; text-underline-offset:3px; font-size:.85rem;}
+.linkbtn:hover{color:var(--ink);}
+
+/* ---------- login ---------- */
+.login{min-height:88vh; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:0;}
+.login .mark{width:64px; height:64px; border-radius:50%; background:var(--moss); box-shadow:0 0 0 10px var(--moss-soft), var(--shadow); margin-bottom:26px; position:relative;}
+.login .mark::after{content:""; position:absolute; inset:21px; border-radius:50%; background:var(--paper);}
+.login h1{font-family:var(--font-display); font-weight:800; font-size:clamp(2.3rem,7vw,3.2rem); letter-spacing:-.03em; line-height:1.05;}
+.login .tag{color:var(--ink-2); margin:12px 0 34px; max-width:42ch;}
+.login-card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); padding:26px 24px; width:min(380px,100%); text-align:left;}
+.login-card label{display:block; font-size:.8rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-2); margin-bottom:8px;}
+.login-card input{width:100%; border:1.5px solid var(--line); border-radius:12px; padding:12px 14px; background:#FBFDFB; font-size:1rem;}
+.login-card input:focus{border-color:var(--moss); outline:none;}
+.btn{display:inline-flex; align-items:center; justify-content:center; gap:8px; font-weight:700; border-radius:999px; padding:12px 22px; transition:transform .08s ease, box-shadow .12s ease;}
+.btn:active{transform:scale(.97);}
+.btn-primary{background:var(--ink); color:#FDFEFD; width:100%; margin-top:16px; box-shadow:var(--shadow);}
+.btn-primary:hover{background:#16231F;}
+.btn-ghost{border:1.5px solid var(--line); background:var(--card); color:var(--ink);}
+.privacy{font-size:.78rem; color:var(--ink-2); margin-top:14px; text-align:center;}
+
+/* ---------- tabs ---------- */
+.tabs{position:fixed; left:50%; transform:translateX(-50%); bottom:18px; z-index:40; display:flex; gap:4px; background:var(--ink); border-radius:999px; padding:5px; box-shadow:0 10px 30px -8px rgba(30,45,40,.45);}
+.tab{color:#BCC9C1; font-weight:700; font-size:.9rem; padding:9px 20px; border-radius:999px;}
+.tab.on{background:var(--paper); color:var(--ink);}
+
+/* ---------- cards & sections ---------- */
+.card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); padding:20px;}
+.section-title{font-family:var(--font-display); font-weight:700; font-size:1.05rem; letter-spacing:-.01em; display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin:26px 4px 12px;}
+.section-title small{font-family:var(--font-body); font-weight:500; color:var(--ink-2); font-size:.82rem;}
+
+/* ---------- today hero / ring ---------- */
+.hero{display:flex; align-items:center; gap:22px; padding:22px;}
+.ringbox{position:relative; width:148px; height:148px; flex:none;}
+.ringbox svg{transform:rotate(-90deg);}
+.ring-track{stroke:var(--line);}
+.ring-fill{stroke:var(--moss); transition:stroke-dashoffset .5s cubic-bezier(.4,0,.2,1);}
+.ring-center{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;}
+.ring-center .big{font-family:var(--font-mono); font-weight:600; font-size:1.9rem; letter-spacing:-.04em; line-height:1;}
+.ring-center .lab{font-size:.72rem; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-2); margin-top:4px;}
+.hero-right h2{font-family:var(--font-display); font-weight:800; font-size:1.5rem; letter-spacing:-.02em; line-height:1.15;}
+.hero-right .sub{color:var(--ink-2); font-size:.92rem; margin-top:6px;}
+.datebar{display:flex; align-items:center; gap:10px; margin-top:14px;}
+.dnav{width:34px; height:34px; border-radius:50%; border:1.5px solid var(--line); background:var(--card); display:flex; align-items:center; justify-content:center; font-size:1rem;}
+.dnav:disabled{opacity:.35; cursor:default;}
+.dstamp{font-family:var(--font-mono); font-weight:600; font-size:.88rem; background:var(--moss-soft); color:var(--moss-deep); border-radius:999px; padding:6px 14px;}
+.perfect{display:inline-flex; align-items:center; gap:6px; background:var(--ember-soft); color:#8A4A1B; border-radius:999px; padding:5px 12px; font-size:.8rem; font-weight:700; margin-top:12px;}
+
+/* ---------- habit list ---------- */
+.hlist{display:flex; flex-direction:column; gap:10px;}
+.hrow{display:flex; align-items:center; gap:14px; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:13px 16px; box-shadow:var(--shadow); transition:background .15s;}
+.hrow.done{background:var(--moss-soft); border-color:#C8E0CF;}
+.checkbtn{width:42px; height:42px; flex:none; border-radius:50%; border:2px solid var(--line); background:#FBFDFB; display:flex; align-items:center; justify-content:center; font-size:1.15rem; transition:all .15s;}
+.hrow.done .checkbtn{background:var(--moss); border-color:var(--moss); color:#fff;}
+.hmain{flex:1; min-width:0;}
+.hname{font-weight:700; display:flex; align-items:center; gap:8px;}
+.hname .em{font-size:1.05rem;}
+.hrow.done .hname{color:var(--moss-deep);}
+.hstreak{font-family:var(--font-mono); font-size:.78rem; color:var(--ink-2); margin-top:2px;}
+.hstreak b{color:var(--ember); font-weight:600;}
+.hkebab{width:34px; height:34px; border-radius:50%; color:var(--ink-2); font-size:1.2rem; line-height:1;}
+.hkebab:hover{background:var(--paper); color:var(--ink);}
+.addbtn{display:flex; align-items:center; justify-content:center; gap:8px; border:1.8px dashed #BFCDC2; border-radius:16px; padding:14px; color:var(--ink-2); font-weight:700; width:100%; margin-top:10px;}
+.addbtn:hover{border-color:var(--moss); color:var(--moss-deep); background:var(--moss-soft);}
+.empty{padding:36px 20px; text-align:center; color:var(--ink-2);}
+.empty .bigem{font-size:2rem; display:block; margin-bottom:10px;}
+
+/* ---------- stat chips ---------- */
+.chips{display:grid; grid-template-columns:repeat(3,1fr); gap:10px;}
+.chip{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px; box-shadow:var(--shadow);}
+.chip .v{font-family:var(--font-mono); font-weight:600; font-size:1.5rem; letter-spacing:-.03em;}
+.chip .k{font-size:.72rem; letter-spacing:.07em; text-transform:uppercase; color:var(--ink-2); margin-top:3px;}
+.chip.ember .v{color:var(--ember);}
+.chip.moss .v{color:var(--moss-deep);}
+
+/* ---------- week view ---------- */
+.weeknav{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px;}
+.weeknav .range{font-family:var(--font-mono); font-weight:600; font-size:.9rem;}
+.wtable{width:100%; border-collapse:collapse;}
+.wtable th{font-size:.7rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-2); font-weight:700; padding:6px 4px; text-align:center;}
+.wtable th:first-child{text-align:left;}
+.wtable td{padding:7px 4px; text-align:center;}
+.wtable td:first-child{text-align:left; font-weight:700; font-size:.88rem; max-width:130px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.wdot{width:26px; height:26px; border-radius:9px; display:inline-flex; align-items:center; justify-content:center; font-size:.72rem; background:var(--paper); border:1.5px solid var(--line); color:transparent;}
+.wdot.hit{background:var(--moss); border-color:var(--moss); color:#fff;}
+.wdot.future{opacity:.35;}
+.wpct{font-family:var(--font-mono); font-weight:600; font-size:.82rem; color:var(--ink-2);}
+.wbars{display:flex; gap:8px; align-items:flex-end; height:120px; margin-top:8px;}
+.wbar{flex:1; display:flex; flex-direction:column; align-items:center; gap:6px; height:100%; justify-content:flex-end;}
+.wbar .stick{width:100%; max-width:42px; border-radius:8px 8px 4px 4px; background:var(--moss); min-height:4px; transition:height .4s ease;}
+.wbar.today .stick{background:var(--ember);}
+.wbar .dl{font-size:.7rem; font-weight:700; color:var(--ink-2); text-transform:uppercase; letter-spacing:.04em;}
+.wbar .dv{font-family:var(--font-mono); font-size:.7rem; color:var(--ink-2);}
+
+/* ---------- month view ---------- */
+.cal{display:grid; grid-template-columns:repeat(7,1fr); gap:6px;}
+.cal .dow{text-align:center; font-size:.68rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-2); padding-bottom:4px;}
+.cday{aspect-ratio:1; border-radius:11px; background:var(--card); border:1px solid var(--line); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; font-family:var(--font-mono); font-size:.78rem; font-weight:600; color:var(--ink-2); position:relative;}
+.cday.blank{background:transparent; border:none;}
+.cday.l1{background:#D9EBDD; border-color:#C7DECD; color:var(--moss-deep);}
+.cday.l2{background:#A9D2B4; border-color:#98C4A4; color:var(--moss-deep);}
+.cday.l3{background:#5FA87C; border-color:#54996F; color:#fff;}
+.cday.l4{background:var(--moss-deep); border-color:var(--moss-deep); color:#fff;}
+.cday.today::after{content:""; position:absolute; inset:3px; border:2px solid var(--ember); border-radius:8px; pointer-events:none;}
+.cday.future{opacity:.4;}
+.legend{display:flex; align-items:center; gap:6px; justify-content:flex-end; margin-top:12px; font-size:.72rem; color:var(--ink-2);}
+.legend i{width:14px; height:14px; border-radius:4px; display:inline-block; border:1px solid var(--line);}
+
+/* ---------- streak board ---------- */
+.sboard{display:flex; flex-direction:column; gap:10px;}
+.srow{display:flex; align-items:center; gap:14px; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:12px 16px; box-shadow:var(--shadow);}
+.srow .em{font-size:1.3rem; width:30px; text-align:center;}
+.srow .nm{flex:1; font-weight:700; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.srow .cur{font-family:var(--font-mono); font-weight:600; color:var(--ember); font-size:1.05rem; white-space:nowrap;}
+.srow .bst{font-family:var(--font-mono); font-size:.78rem; color:var(--ink-2); white-space:nowrap;}
+
+/* ---------- modal ---------- */
+.overlay{position:fixed; inset:0; background:rgba(20,30,26,.45); display:flex; align-items:flex-end; justify-content:center; z-index:60; padding:14px;}
+.modal{background:var(--card); border-radius:22px; width:min(440px,100%); padding:24px; box-shadow:0 24px 60px -12px rgba(0,0,0,.35); animation:rise .22s ease;}
+@keyframes rise{from{transform:translateY(24px); opacity:0;} to{transform:none; opacity:1;}}
+.modal h3{font-family:var(--font-display); font-weight:800; font-size:1.3rem; letter-spacing:-.02em; margin-bottom:16px;}
+.field{margin-bottom:16px;}
+.field label{display:block; font-size:.78rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-2); margin-bottom:7px;}
+.field input[type=text]{width:100%; border:1.5px solid var(--line); border-radius:12px; padding:11px 13px; background:#FBFDFB;}
+.field input[type=text]:focus{border-color:var(--moss); outline:none;}
+.pickrow{display:flex; flex-wrap:wrap; gap:8px;}
+.empick{width:40px; height:40px; border-radius:12px; border:1.8px solid var(--line); background:#FBFDFB; font-size:1.15rem; display:flex; align-items:center; justify-content:center;}
+.empick.on{border-color:var(--ink); background:var(--moss-soft);}
+.modal-actions{display:flex; gap:10px; margin-top:6px;}
+.modal-actions .btn{flex:1;}
+.btn-danger{color:var(--danger); border:1.5px solid #E5C7C0; background:#FBF1EF;}
+.toast{position:fixed; left:50%; transform:translateX(-50%); bottom:84px; background:var(--ink); color:#F2F6F2; padding:10px 18px; border-radius:999px; font-size:.88rem; font-weight:700; z-index:80; box-shadow:var(--shadow); animation:rise .2s ease;}
+
+@media (max-width:560px){
+  .hero{flex-direction:column; text-align:center; gap:14px;}
+  .datebar{justify-content:center;}
+  .chips{grid-template-columns:repeat(3,1fr);}
+  .chip .v{font-size:1.2rem;}
+  .wtable td:first-child{max-width:88px; font-size:.8rem;}
+  .wdot{width:22px; height:22px;}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none !important; transition:none !important;}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* =========================================================
+   ShowUp — single-file habit tracker
+   State lives in one persistent-storage key: showup:v1
+   ========================================================= */
+const KEY = 'showup:v1';
+const EMOJIS = ['💪','📖','🧘','🏃','💧','😴','🧠','✍️','🥗','💸','🌅','🪥'];
+
+let S = null;            // app state {profile, habits, logs}
+let signedIn = false;
+let view = 'today';      // today | week | month
+let todayCursor = 0;     // day offset for the Today view (<=0)
+let weekCursor = 0;      // week offset (<=0)
+let monthCursor = 0;     // month offset (<=0)
+let saveTimer = null;
+let storageOK = true;
+
+/* ---------- date helpers (local time) ---------- */
+const DOW = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const MON = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+function dkey(d){
+  const y=d.getFullYear(), m=String(d.getMonth()+1).padStart(2,'0'), dd=String(d.getDate()).padStart(2,'0');
+  return y+'-'+m+'-'+dd;
+}
+function addDays(d,n){ const x=new Date(d); x.setDate(x.getDate()+n); return x; }
+function today(){ const t=new Date(); t.setHours(0,0,0,0); return t; }
+function sameDay(a,b){ return dkey(a)===dkey(b); }
+function mondayOf(d){ const x=new Date(d); const wd=(x.getDay()+6)%7; x.setDate(x.getDate()-wd); x.setHours(0,0,0,0); return x; }
+function fmtShort(d){ return DOW[(d.getDay()+6)%7]+', '+d.getDate()+' '+MON[d.getMonth()].slice(0,3); }
+
+/* ---------- persistence (browser localStorage) ---------- */
+function loadState(){
+  try{
+    const v = localStorage.getItem(KEY);
+    if(v){ S = JSON.parse(v); }
+  }catch(e){ storageOK=false; }
+  if(!S) S = { profile:null, habits:[], logs:{} };
+}
+function persist(){
+  if(!storageOK) return;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(()=>{
+    try{ localStorage.setItem(KEY, JSON.stringify(S)); }
+    catch(e){ storageOK=false; toast('Saving is unavailable in this browser — use Export to back up.'); }
+  }, 250);
+}
+
+/* ---------- backup: export / import ---------- */
+function exportBackup(){
+  const blob = new Blob([JSON.stringify(S,null,2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'showup-backup-'+dkey(today())+'.json';
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
+  toast('Backup downloaded');
+}
+function importBackup(){
+  const inp = document.createElement('input');
+  inp.type='file'; inp.accept='application/json,.json';
+  inp.addEventListener('change', ()=>{
+    const f = inp.files && inp.files[0]; if(!f) return;
+    const rd = new FileReader();
+    rd.onload = ()=>{
+      try{
+        const data = JSON.parse(rd.result);
+        if(!data || typeof data!=='object' || !('habits' in data) || !('logs' in data)){
+          toast('That file is not a ShowUp backup.'); return;
+        }
+        if(!confirm('Restore this backup? It replaces the data currently in this browser.')) return;
+        S = { profile:data.profile||null, habits:Array.isArray(data.habits)?data.habits:[], logs:data.logs&&typeof data.logs==='object'?data.logs:{} };
+        signedIn = !!S.profile;
+        persist(); render(); toast('Backup restored');
+      }catch(e){ toast('Could not read that file.'); }
+    };
+    rd.readAsText(f);
+  });
+  inp.click();
+}
+
+/* ---------- core data ops ---------- */
+function isDone(dateK, hid){ return !!(S.logs[dateK] && S.logs[dateK][hid]); }
+function toggle(dateK, hid){
+  if(!S.logs[dateK]) S.logs[dateK]={};
+  if(S.logs[dateK][hid]) delete S.logs[dateK][hid]; else S.logs[dateK][hid]=true;
+  if(Object.keys(S.logs[dateK]).length===0) delete S.logs[dateK];
+  persist();
+}
+function curStreak(hid){
+  let d = today(), n = 0;
+  if(!isDone(dkey(d),hid)) d = addDays(d,-1);     // today not done yet ≠ broken
+  while(isDone(dkey(d),hid)){ n++; d = addDays(d,-1); }
+  return n;
+}
+function bestStreak(hid){
+  const days = Object.keys(S.logs).filter(k=>S.logs[k][hid]).sort();
+  let best=0, run=0, prev=null;
+  for(const k of days){
+    if(prev && (new Date(k) - new Date(prev) === 86400000)) run++; else run=1;
+    if(run>best) best=run;
+    prev=k;
+  }
+  return best;
+}
+function dayScore(d){
+  const total=S.habits.length; if(!total) return null;
+  const k=dkey(d); let done=0;
+  for(const h of S.habits) if(isDone(k,h.id)) done++;
+  return {done,total,pct: done/total};
+}
+
+/* ---------- tiny dom utils ---------- */
+const $ = sel => document.querySelector(sel);
+function esc(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function toast(msg){
+  const t=document.createElement('div'); t.className='toast'; t.textContent=msg;
+  document.body.appendChild(t); setTimeout(()=>t.remove(),2600);
+}
+
+/* =========================================================
+   RENDER
+   ========================================================= */
+function render(){
+  const app=$('#app');
+  if(!S.profile || !signedIn){ app.innerHTML=loginHTML(); bindLogin(); return; }
+  app.innerHTML = `
+    <div class="wrap">
+      <header class="topbar">
+        <div class="logo"><span class="dot"></span>ShowUp</div>
+        <div class="who"><span>Hi, <b>${esc(S.profile.name)}</b></span>
+          <button class="linkbtn" id="exportbk">Export</button>
+          <button class="linkbtn" id="signout">Sign out</button>
+        </div>
+      </header>
+      <main id="main">${view==='today'?todayHTML():view==='week'?weekHTML():monthHTML()}</main>
+      <nav class="tabs" aria-label="Views">
+        <button class="tab ${view==='today'?'on':''}" data-v="today">Today</button>
+        <button class="tab ${view==='week'?'on':''}" data-v="week">Week</button>
+        <button class="tab ${view==='month'?'on':''}" data-v="month">Month</button>
+      </nav>
+    </div>`;
+  bindApp();
+}
+
+/* ---------- login ---------- */
+function loginHTML(){
+  const returning = S.profile;
+  return `
+  <div class="login wrap">
+    <div class="mark" aria-hidden="true"></div>
+    <h1>ShowUp</h1>
+    <p class="tag">Tiny daily check-ins, honest streaks, and a clear view of how often you actually show up.</p>
+    <div class="login-card">
+      ${returning ? `
+        <button class="btn btn-primary" id="continue" style="margin-top:0">Continue as ${esc(S.profile.name)}</button>
+        <button class="btn btn-ghost" id="newprofile" style="width:100%; margin-top:10px">Start fresh with a new name</button>
+      ` : `
+        <label for="nm">Your name</label>
+        <input id="nm" type="text" maxlength="24" placeholder="e.g. Purvesh" autocomplete="off" />
+        <button class="btn btn-primary" id="go">Start tracking</button>
+      `}
+      <p class="privacy">Your log is saved in this browser on this device.<br>
+        Moving devices? <button class="linkbtn" id="importbk">Import a backup</button></p>
+    </div>
+  </div>`;
+}
+function bindLogin(){
+  const go=$('#go');
+  if(go){
+    const nm=$('#nm');
+    const start=()=>{ const v=nm.value.trim(); if(!v){ nm.focus(); return; }
+      S.profile={name:v, since:dkey(today())}; persist(); signedIn=true; render(); };
+    go.addEventListener('click',start);
+    nm.addEventListener('keydown',e=>{ if(e.key==='Enter') start(); });
+    nm.focus();
+  }
+  const ib=$('#importbk');
+  if(ib) ib.addEventListener('click',importBackup);
+  const cont=$('#continue');
+  if(cont) cont.addEventListener('click',()=>{ signedIn=true; render(); });
+  const np=$('#newprofile');
+  if(np) np.addEventListener('click',()=>{
+    if(confirm('Start fresh? This clears the current profile, habits and history.')){
+      S={profile:null,habits:[],logs:{}}; persist(); render();
+    }
+  });
+}
+
+/* ---------- today ---------- */
+function todayHTML(){
+  const d = addDays(today(), todayCursor);
+  const k = dkey(d);
+  const isToday = todayCursor===0;
+  const sc = dayScore(d);
+  const pct = sc ? Math.round(sc.pct*100) : 0;
+  const C=2*Math.PI*62;
+  const overall = S.habits.length ? Math.max(...S.habits.map(h=>curStreak(h.id)),0) : 0;
+  const totalDone = Object.values(S.logs).reduce((a,o)=>a+Object.keys(o).length,0);
+  const perfectDays = Object.keys(S.logs).filter(kk=>{
+    return S.habits.length && S.habits.every(h=>S.logs[kk][h.id]);
+  }).length;
+
+  const rows = S.habits.map(h=>{
+    const done=isDone(k,h.id), cs=curStreak(h.id), bs=bestStreak(h.id);
+    return `
+    <div class="hrow ${done?'done':''}">
+      <button class="checkbtn" data-check="${h.id}" aria-pressed="${done}" aria-label="${done?'Unmark':'Mark'} ${esc(h.name)} for ${fmtShort(d)}">${done?'✓':''}</button>
+      <div class="hmain">
+        <div class="hname"><span class="em">${h.emoji}</span>${esc(h.name)}</div>
+        <div class="hstreak">${cs>0?`<b>🔥 ${cs} day${cs>1?'s':''}</b>`:'no streak yet'} · best ${bs}</div>
+      </div>
+      <button class="hkebab" data-edit="${h.id}" aria-label="Edit ${esc(h.name)}">⋯</button>
+    </div>`;
+  }).join('');
+
+  return `
+  <section class="card hero">
+    <div class="ringbox" role="img" aria-label="${sc?sc.done+' of '+sc.total+' habits done':'No habits yet'}">
+      <svg width="148" height="148" viewBox="0 0 148 148">
+        <circle class="ring-track" cx="74" cy="74" r="62" fill="none" stroke-width="11"/>
+        <circle class="ring-fill" cx="74" cy="74" r="62" fill="none" stroke-width="11" stroke-linecap="round"
+          stroke-dasharray="${C}" stroke-dashoffset="${C*(1-(sc?sc.pct:0))}"/>
+      </svg>
+      <div class="ring-center">
+        <div class="big">${sc?sc.done+'/'+sc.total:'—'}</div>
+        <div class="lab">${pct}% done</div>
+      </div>
+    </div>
+    <div class="hero-right">
+      <h2>${isToday ? greeting() : 'Backfilling '+fmtShort(d)}</h2>
+      <div class="sub">${isToday?'Check off each habit as you complete it.':'You can edit up to 30 days back — streaks recalculate instantly.'}</div>
+      <div class="datebar">
+        <button class="dnav" id="dprev" ${todayCursor<=-30?'disabled':''} aria-label="Previous day">‹</button>
+        <span class="dstamp">${fmtShort(d)}</span>
+        <button class="dnav" id="dnext" ${isToday?'disabled':''} aria-label="Next day">›</button>
+      </div>
+      ${sc && sc.total>0 && sc.done===sc.total ? `<span class="perfect">🔥 Perfect day — everything done</span>`:''}
+    </div>
+  </section>
+
+  <h3 class="section-title">Your habits <small>${S.habits.length} active</small></h3>
+  ${S.habits.length ? `<div class="hlist">${rows}</div>` : `
+    <div class="card empty"><span class="bigem">🌱</span>No habits yet. Add your first one — small and specific works best.</div>`}
+  <button class="addbtn" id="addhabit">＋ Add a habit</button>
+
+  <h3 class="section-title">At a glance</h3>
+  <div class="chips">
+    <div class="chip ember"><div class="v">🔥 ${overall}</div><div class="k">Longest live streak</div></div>
+    <div class="chip moss"><div class="v">${totalDone}</div><div class="k">Total check-ins</div></div>
+    <div class="chip"><div class="v">${perfectDays}</div><div class="k">Perfect days</div></div>
+  </div>`;
+}
+function greeting(){
+  const h=new Date().getHours();
+  return h<12?'Good morning ☀️':h<17?'Good afternoon 👋':'Good evening 🌙';
+}
+
+/* ---------- week ---------- */
+function weekHTML(){
+  const start = addDays(mondayOf(today()), weekCursor*7);
+  const days = [...Array(7)].map((_,i)=>addDays(start,i));
+  const end = days[6];
+  const tk = dkey(today());
+
+  const head = days.map(d=>`<th>${DOW[(d.getDay()+6)%7].slice(0,2)}<br><span style="font-family:var(--font-mono)">${d.getDate()}</span></th>`).join('');
+
+  const rows = S.habits.map(h=>{
+    let hits=0, possible=0;
+    const cells = days.map(d=>{
+      const k=dkey(d); const fut = d>today();
+      const hit=isDone(k,h.id); if(hit) hits++;
+      if(!fut) possible++;
+      return `<td><button class="wdot ${hit?'hit':''} ${fut?'future':''}" data-wk="${k}|${h.id}" ${fut?'disabled':''}
+        aria-label="${esc(h.name)} on ${fmtShort(d)}: ${hit?'done':'not done'}">✓</button></td>`;
+    }).join('');
+    const pct = possible? Math.round(hits/possible*100) : 0;
+    return `<tr><td>${h.emoji} ${esc(h.name)}</td>${cells}<td class="wpct">${pct}%</td></tr>`;
+  }).join('');
+
+  const bars = days.map(d=>{
+    const sc=dayScore(d); const fut=d>today();
+    const pct=sc&&!fut?Math.round(sc.pct*100):0;
+    return `<div class="wbar ${dkey(d)===tk?'today':''}">
+      <div class="dv">${fut?'·':pct+'%'}</div>
+      <div class="stick" style="height:${fut?2:Math.max(pct,3)}%"></div>
+      <div class="dl">${DOW[(d.getDay()+6)%7].slice(0,2)}</div>
+    </div>`;
+  }).join('');
+
+  let weekHits=0, weekPoss=0;
+  for(const d of days){ const sc=dayScore(d); if(sc && d<=today()){ weekHits+=sc.done; weekPoss+=sc.total; } }
+  const wpct = weekPoss?Math.round(weekHits/weekPoss*100):0;
+
+  return `
+  <div class="weeknav">
+    <button class="dnav" id="wprev" aria-label="Previous week">‹</button>
+    <span class="range">${fmtShort(start)} → ${fmtShort(end)}</span>
+    <button class="dnav" id="wnext" ${weekCursor>=0?'disabled':''} aria-label="Next week">›</button>
+  </div>
+
+  <div class="chips" style="margin-bottom:18px">
+    <div class="chip moss"><div class="v">${wpct}%</div><div class="k">Show-up rate</div></div>
+    <div class="chip"><div class="v">${weekHits}</div><div class="k">Check-ins</div></div>
+    <div class="chip ember"><div class="v">${days.filter(d=>{const s=dayScore(d);return s&&s.total>0&&s.done===s.total;}).length}</div><div class="k">Perfect days</div></div>
+  </div>
+
+  ${S.habits.length?`
+  <section class="card" style="overflow-x:auto">
+    <table class="wtable">
+      <thead><tr><th>Habit</th>${head}<th>%</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+    <p style="font-size:.75rem; color:var(--ink-2); margin-top:10px">Tip: tap any square to log or fix a past day.</p>
+  </section>
+
+  <h3 class="section-title">Daily show-up rate</h3>
+  <section class="card"><div class="wbars">${bars}</div></section>
+  `:`<div class="card empty"><span class="bigem">📊</span>Add habits on the Today tab and your weekly grid will appear here.</div>`}`;
+}
+
+/* ---------- month ---------- */
+function monthHTML(){
+  const base = new Date(today().getFullYear(), today().getMonth()+monthCursor, 1);
+  const y=base.getFullYear(), m=base.getMonth();
+  const daysInMonth = new Date(y,m+1,0).getDate();
+  const lead = (new Date(y,m,1).getDay()+6)%7;
+  const tk=dkey(today());
+
+  let cells = DOW.map(d=>`<div class="dow">${d.slice(0,2)}</div>`).join('');
+  cells += '<div class="cday blank"></div>'.repeat(lead);
+  let mHits=0, mPoss=0, perfect=0, activeDays=0;
+  for(let dd=1; dd<=daysInMonth; dd++){
+    const d=new Date(y,m,dd); const fut=d>today();
+    const sc=dayScore(d);
+    let cls='';
+    if(!fut && sc && sc.total>0){
+      mPoss+=sc.total; mHits+=sc.done;
+      if(sc.done>0) activeDays++;
+      if(sc.done===sc.total){ perfect++; }
+      cls = sc.pct===0?'':sc.pct<=0.34?'l1':sc.pct<=0.67?'l2':sc.pct<1?'l3':'l4';
+    }
+    cells += `<div class="cday ${cls} ${fut?'future':''} ${dkey(d)===tk?'today':''}"
+      title="${fmtShort(d)}${sc&&!fut?': '+sc.done+'/'+sc.total+' done':''}">
+      ${dd}</div>`;
+  }
+  const mpct = mPoss?Math.round(mHits/mPoss*100):0;
+
+  const sb = S.habits.map(h=>{
+    const cs=curStreak(h.id), bs=bestStreak(h.id);
+    return `<div class="srow">
+      <span class="em">${h.emoji}</span><span class="nm">${esc(h.name)}</span>
+      <span class="cur">🔥 ${cs}d</span><span class="bst">best ${bs}d</span>
+    </div>`;
+  }).join('');
+
+  return `
+  <div class="weeknav">
+    <button class="dnav" id="mprev" aria-label="Previous month">‹</button>
+    <span class="range">${MON[m]} ${y}</span>
+    <button class="dnav" id="mnext" ${monthCursor>=0?'disabled':''} aria-label="Next month">›</button>
+  </div>
+
+  <div class="chips" style="margin-bottom:18px">
+    <div class="chip moss"><div class="v">${mpct}%</div><div class="k">Show-up rate</div></div>
+    <div class="chip"><div class="v">${activeDays}</div><div class="k">Active days</div></div>
+    <div class="chip ember"><div class="v">${perfect}</div><div class="k">Perfect days</div></div>
+  </div>
+
+  <section class="card">
+    <div class="cal">${cells}</div>
+    <div class="legend">Less <i style="background:var(--card)"></i><i style="background:#D9EBDD"></i><i style="background:#A9D2B4"></i><i style="background:#5FA87C"></i><i style="background:var(--moss-deep)"></i> More</div>
+  </section>
+
+  <h3 class="section-title">Streak board <small>current 🔥 and personal best</small></h3>
+  ${S.habits.length?`<div class="sboard">${sb}</div>`:`<div class="card empty"><span class="bigem">🔥</span>Streaks appear once you add habits and start checking in.</div>`}`;
+}
+
+/* ---------- habit modal ---------- */
+function openHabitModal(editId){
+  const h = editId ? S.habits.find(x=>x.id===editId) : null;
+  const ov=document.createElement('div'); ov.className='overlay';
+  ov.innerHTML=`
+  <div class="modal" role="dialog" aria-modal="true" aria-label="${h?'Edit habit':'New habit'}">
+    <h3>${h?'Edit habit':'New habit'}</h3>
+    <div class="field"><label for="hn">Habit name</label>
+      <input id="hn" type="text" maxlength="40" placeholder="e.g. Read 10 pages" value="${h?esc(h.name):''}"></div>
+    <div class="field"><label>Icon</label>
+      <div class="pickrow" id="empicks">
+        ${EMOJIS.map(e=>`<button class="empick ${h&&h.emoji===e?'on':(!h&&e===EMOJIS[0]?'on':'')}" data-em="${e}">${e}</button>`).join('')}
+      </div></div>
+    <div class="modal-actions">
+      ${h?'<button class="btn btn-danger" id="hdel">Delete</button>':''}
+      <button class="btn btn-ghost" id="hcancel">Cancel</button>
+      <button class="btn btn-primary" id="hsave" style="margin-top:0">${h?'Save changes':'Add habit'}</button>
+    </div>
+  </div>`;
+  document.body.appendChild(ov);
+  let emoji = h?h.emoji:EMOJIS[0];
+  ov.addEventListener('click',e=>{
+    if(e.target===ov){ ov.remove(); return; }
+    const em=e.target.closest('[data-em]');
+    if(em){ emoji=em.dataset.em; ov.querySelectorAll('.empick').forEach(b=>b.classList.toggle('on',b===em)); }
+  });
+  $('#hcancel').addEventListener('click',()=>ov.remove());
+  if(h) $('#hdel').addEventListener('click',()=>{
+    if(confirm('Delete "'+h.name+'"? Its history stays in your log but the habit is removed.')){
+      S.habits=S.habits.filter(x=>x.id!==h.id); persist(); ov.remove(); render(); toast('Habit deleted');
+    }
+  });
+  $('#hsave').addEventListener('click',()=>{
+    const name=$('#hn').value.trim();
+    if(!name){ $('#hn').focus(); return; }
+    if(h){ h.name=name; h.emoji=emoji; toast('Saved'); }
+    else{
+      S.habits.push({id:'h'+Date.now().toString(36), name, emoji, created:dkey(today())});
+      toast('Habit added — show up today 🔥');
+    }
+    persist(); ov.remove(); render();
+  });
+  $('#hn').focus();
+}
+
+/* ---------- bindings ---------- */
+function bindApp(){
+  $('#signout').addEventListener('click',()=>{ signedIn=false; view='today'; render(); });
+  $('#exportbk').addEventListener('click',exportBackup);
+  document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{ view=t.dataset.v; render(); }));
+  const main=$('#main');
+  main.addEventListener('click',e=>{
+    const chk=e.target.closest('[data-check]');
+    if(chk){ toggle(dkey(addDays(today(),todayCursor)), chk.dataset.check); render(); return; }
+    const ed=e.target.closest('[data-edit]');
+    if(ed){ openHabitModal(ed.dataset.edit); return; }
+    const wk=e.target.closest('[data-wk]');
+    if(wk){ const [k,hid]=wk.dataset.wk.split('|'); toggle(k,hid); render(); return; }
+    if(e.target.id==='addhabit'){ openHabitModal(); return; }
+    if(e.target.id==='dprev'){ todayCursor=Math.max(todayCursor-1,-30); render(); return; }
+    if(e.target.id==='dnext'){ todayCursor=Math.min(todayCursor+1,0); render(); return; }
+    if(e.target.id==='wprev'){ weekCursor--; render(); return; }
+    if(e.target.id==='wnext'){ weekCursor=Math.min(weekCursor+1,0); render(); return; }
+    if(e.target.id==='mprev'){ monthCursor--; render(); return; }
+    if(e.target.id==='mnext'){ monthCursor=Math.min(monthCursor+1,0); render(); return; }
+  });
+}
+
+/* ---------- boot ---------- */
+(function(){
+  try{ localStorage.setItem('__showup_test','1'); localStorage.removeItem('__showup_test'); }
+  catch(e){ storageOK=false; }
+  loadState();
+  render();
+  if(!storageOK) toast('Heads up: this browser blocks saving — data lasts this session only.');
+})();
+</script>
+</body>
+</html>
